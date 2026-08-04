@@ -28,7 +28,15 @@ steps:
 
 - task: NuGetCommand@2
   inputs:
+    command: 'custom'
+    arguments: 'delete AutoMapper 13.0.2'
+    nuGetFeedType: 'internal'
+    publishVstsFeed: 'eadbc838-d0d1-499f-a394-2da54247da92/3299ab6d-2681-47da-a731-a19e4e5d123d'
+
+- task: NuGetCommand@2
+  inputs:
     command: 'push'
     packagesToPush: '**/*.nupkg;!**/*.symbols.snupkg'
     nuGetFeedType: 'internal'
     publishVstsFeed: 'eadbc838-d0d1-499f-a394-2da54247da92/3299ab6d-2681-47da-a731-a19e4e5d123d'
+    allowPackageConflicts: 
