@@ -120,6 +120,10 @@ public ref struct TypeMapPlanBuilder(IGlobalConfiguration configuration, TypeMap
                 foreach (var derivedTypeMap in configuration.GetIncludedTypeMaps(memberTypeMap))
                 {
                     derivedTypeMap.PreserveReferences = true;
+                    if (derivedTypeMap.MaxDepth == 0)
+                    {
+                        derivedTypeMap.MaxDepth = memberTypeMap.MaxDepth;
+                    }
                     Trace(typeMap, derivedTypeMap, memberMap);
                 }
             }
@@ -162,14 +166,17 @@ public ref struct TypeMapPlanBuilder(IGlobalConfiguration configuration, TypeMap
     Expression ReplaceParameters(LambdaExpression lambda) => _configuration.ReplaceParameters(lambda, GetParameters());
     private Expression CreateAssignmentFunc(Expression createDestination)
     {
-        List<Expression> actions = [createDestination];
+        List<Expression> actions = [];
         Expression typeMapExpression = null;
         var hasMaxDepth = _typeMap.MaxDepth > 0;
         if (hasMaxDepth)
         {
+            // Before the destination is created: constructor parameters are mapped while it is being created, and a
+            // child of the same type must already see this level counted (GHSA-6vhm-j9h7-f9gh).
             typeMapExpression = Constant(_typeMap);
             actions.Add(Call(ContextParameter, IncTypeDepthInfo, typeMapExpression));
         }
+        actions.Add(createDestination);
         AddBeforeMap(actions);
         AddPropertyMaps(actions);
         AddPathMaps(actions);
@@ -320,7 +327,7 @@ public ref struct TypeMapPlanBuilder(IGlobalConfiguration configuration, TypeMap
     private Expression TryMemberMap(MemberMap memberMap, Expression memberMapExpression)
     {
         var newException = Call(MappingError, ExceptionParameter, Constant(memberMap));
-        _catches[0] = Catch(ExceptionParameter, Throw(newException, memberMapExpression.Type));
+        _catches[0] = Catch(ExceptionParameter, Throw(newException, memberMapExpression.Type), NotStackGuardException);
         return TryCatch(memberMapExpression, _catches);
     }
     private Expression CreatePropertyMapFunc(MemberMap memberMap, Expression destination, MemberInfo destinationMember)

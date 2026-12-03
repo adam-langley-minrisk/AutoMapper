@@ -15,6 +15,13 @@ public static class ExpressionBuilder
     public static readonly ParameterExpression ContextParameter = Parameter(typeof(ResolutionContext), "context");
     public static readonly MethodInfo IListClear = typeof(IList).GetMethod(nameof(IList.Clear));
     static readonly MethodInfo ContextCreate = typeof(ResolutionContext).GetInstanceMethod(nameof(ResolutionContext.CreateInstance));
+    /// <summary>
+    /// Exception filter for the catch blocks that wrap mapping errors. The stack guard in Mapper.MapCore throws
+    /// <see cref="InsufficientExecutionStackException"/> when the stack is nearly exhausted; it must reach the caller in
+    /// a single unwind. Catching and rethrowing it at every level of nesting needs stack for each rethrow, which
+    /// overflows the little that is left, and would bury it under thousands of wrapper exceptions.
+    /// </summary>
+    public static readonly Expression NotStackGuardException = Not(TypeIs(ExceptionParameter, typeof(InsufficientExecutionStackException)));
     static readonly MethodInfo OverTypeDepthMethod = typeof(ResolutionContext).GetInstanceMethod(nameof(ResolutionContext.OverTypeDepth));
     static readonly MethodCallExpression CheckContextCall = Expression.Call(
         typeof(ResolutionContext).GetStaticMethod(nameof(ResolutionContext.CheckContext)), ContextParameter);

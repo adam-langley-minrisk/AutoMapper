@@ -1,5 +1,10 @@
 This is a fork of the AutoMapper repositiory, which contains a fix for [GHSA-rvv3-g6hj-g44x](https://github.com/LuckyPennySoftware/AutoMapper/security/advisories/GHSA-rvv3-g6hj-g44x)
 
+From 13.0.3 it also covers [GHSA-6vhm-j9h7-f9gh](https://github.com/advisories/GHSA-6vhm-j9h7-f9gh) and [GHSA-gpwp-5797-mjff](https://github.com/advisories/GHSA-gpwp-5797-mjff), with a fix written for this fork (the upstream fix is not MIT licensed):
+
+- `MaxDepth`, explicit or the default of 64 for self-referential maps, also applies to constructor parameters and to derived (`Include` / `IncludeBase`) maps.
+- Every runtime map call checks the remaining stack and throws a catchable `InsufficientExecutionStackException` instead of overflowing it. This covers recursive type converters and `ConstructUsing`, and nested dictionary or dynamic sources. The exception is not wrapped in an `AutoMapperMappingException`.
+
 ![AutoMapper](https://s3.amazonaws.com/automapper/logo.png)
 
 [![CI](https://github.com/automapper/automapper/workflows/CI/badge.svg)](https://github.com/AutoMapper/AutoMapper/actions?query=workflow%3ACI)

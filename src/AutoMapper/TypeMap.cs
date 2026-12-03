@@ -465,6 +465,11 @@ public sealed class TypeMap
                 return;
             }
             ApplyInheritedMapActions(inheritedDetails.BeforeMapActions, inheritedDetails.AfterMapActions);
+            if (MaxDepth == 0)
+            {
+                // A chain of derived objects must not escape the limit set on the base map (GHSA-gpwp-5797-mjff).
+                MaxDepth = inheritedDetails.MaxDepth;
+            }
             if (inheritedDetails.SourceMemberConfigs != null)
             {
                 ApplyInheritedSourceMembers(inheritedTypeMap._details);

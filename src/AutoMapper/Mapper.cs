@@ -192,6 +192,11 @@ public sealed class Mapper : IMapper, IInternalRuntimeMapper
     private TDestination MapCore<TSource, TDestination>(
         TSource source, TDestination destination, ResolutionContext context, Type sourceType = null, Type destinationType = null, MemberMap memberMap = null)
     {
+        // Every nested runtime map comes through here (context.Mapper.Map from converters and ConstructUsing, members
+        // typed as object or an interface, dictionary and dynamic sources, and type maps that are part of a cycle).
+        // Fail with a catchable InsufficientExecutionStackException before a deeply nested source overflows the stack,
+        // which would terminate the process. See GHSA-gpwp-5797-mjff and GHSA-6vhm-j9h7-f9gh.
+        System.Runtime.CompilerServices.RuntimeHelpers.EnsureSufficientExecutionStack();
         TypePair requestedTypes = new(typeof(TSource), typeof(TDestination));
         TypePair runtimeTypes = new(source?.GetType() ?? sourceType ?? typeof(TSource), destination?.GetType() ?? destinationType ?? typeof(TDestination));
         MapRequest mapRequest = new(requestedTypes, runtimeTypes, memberMap);
